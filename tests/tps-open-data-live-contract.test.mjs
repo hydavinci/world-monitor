@@ -12,6 +12,7 @@ import {
   TPS_CALLS_PAGE_CAP,
   TPS_CALLS_SERVICE_ITEM_ID,
   TPS_DEFAULT_CALLS_MAX_PAGES,
+  TPS_DEFAULT_MCI_MAX_PAGES,
   TPS_MCI_PAGE_CAP,
   TPS_MCI_SERVICE_ITEM_ID,
   fetchTpsCallsAttended,
@@ -31,13 +32,16 @@ describe(`TPS Open Data live contracts (${LIVE ? 'ENABLED' : 'SKIPPED - set LIVE
       now: FIXED_NOW,
       lookbackDays: 90,
       pageSize: TPS_MCI_PAGE_CAP,
-      maxPages: 3,
+      maxPages: TPS_DEFAULT_MCI_MAX_PAGES,
     });
 
     assert.equal(result.ok, true, failureMessage('mci', result));
     assert.equal(result.snapshot.catalogItem, TPS_MCI_SERVICE_ITEM_ID);
     assert.ok(result.snapshot.records.length > TPS_MCI_PAGE_CAP, 'mci: fixture window must exercise more than one page');
-    assert.ok(result.snapshot.records.length <= TPS_MCI_PAGE_CAP * 3, 'mci: bounded page budget exceeded');
+    assert.ok(
+      result.snapshot.records.length <= TPS_MCI_PAGE_CAP * TPS_DEFAULT_MCI_MAX_PAGES,
+      'mci: bounded page budget exceeded',
+    );
     assert.equal(new Set(result.snapshot.records.map((row) => row.objectId)).size, result.snapshot.records.length);
   });
 

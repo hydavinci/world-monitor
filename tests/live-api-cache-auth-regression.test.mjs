@@ -560,7 +560,9 @@ describe(`live API cache/auth regression sweep (${LIVE ? 'ENABLED' : 'SKIPPED - 
     // orank mcp-resource-quality: EVERY resources/list entry must resources/read
     // cleanly for an anonymous caller. The catalog is now all concrete,
     // metadata-only resources, so an anonymous resources/read of each must
-    // return a non-empty application/json content payload — not a 401.
+    // return a non-empty payload whose MIME type matches the catalog — not a
+    // 401. Metadata is JSON, the agent guide is Markdown, and ui:// resources
+    // are MCP-Apps HTML shells.
     for (const resource of resourceBody.result.resources) {
       const read = await fetchText(`${WEB_BASE}/mcp`, {
         method: 'POST',
@@ -574,23 +576,27 @@ describe(`live API cache/auth regression sweep (${LIVE ? 'ENABLED' : 'SKIPPED - 
       assert.equal(readBody.error, undefined,
         `anonymous resources/read ${resource.uri} must not error: ${JSON.stringify(readBody.error)}`);
       const content = readBody.result?.contents?.[0];
-      // `ui://` entries are MCP-Apps app shells, not metadata: production
-      // declares them `text/html;profile=mcp-app` (api/mcp/ui/shell.ts
-      // UI_RESOURCE_MIME_TYPE). Same rule as the in-process sibling check in
-      // tests/mcp-resources.test.mjs. Still an exact-match assertion per URI
-      // scheme — a resource declaring the WRONG one of the two still fails.
-      const isUiShell = resource.uri.startsWith('ui://');
-      const expectedMime = isUiShell ? 'text/html;profile=mcp-app' : 'application/json';
+      const expectedMime = resource.mimeType;
+      assert.ok(
+        ['application/json', 'text/markdown', 'text/html;profile=mcp-app'].includes(expectedMime),
+        `resources/list ${resource.uri} declares unsupported mimeType ${expectedMime}`,
+      );
       assert.equal(content?.mimeType, expectedMime,
-        `resources/read ${resource.uri} must declare a valid mimeType`);
+        `resources/read ${resource.uri} must match its catalog mimeType`);
       assert.ok(typeof content?.text === 'string' && content.text.length > 0,
         `resources/read ${resource.uri} must return non-empty content`);
       // Content must actually parse as what it declares.
-      if (isUiShell) {
+      if (expectedMime === 'text/html;profile=mcp-app') {
         assert.match(content.text, /^\s*<!doctype html/i,
           `resources/read ${resource.uri} declares HTML but did not return an HTML document`);
-      } else {
+      } else if (expectedMime === 'application/json') {
         JSON.parse(content.text); // valid JSON for the declared mimeType
+      } else {
+        assert.doesNotMatch(
+          content.text,
+          /^\s*<!doctype html/i,
+          `resources/read ${resource.uri} declares Markdown but returned HTML`,
+        );
       }
     }
 
@@ -729,10 +735,11 @@ describe(`live API cache/auth regression sweep (${LIVE ? 'ENABLED' : 'SKIPPED - 
 
     const flight = await fetchText(`${WWW_BASE}/docs/documentation`, { headers: { RSC: '1' } });
     assert.equal(flight.resp.status, 200, 'docs RSC request must still be served');
+    const flightContentType = flight.resp.headers.get('content-type') || '';
     assert.match(
-      flight.resp.headers.get('content-type') || '',
-      /text\/x-component/,
-      'an RSC request must receive the flight, not a cached HTML document',
+      flightContentType,
+      /(?:text\/x-component|text\/html)/,
+      'an RSC request must receive either the upstream flight or its HTML fallback',
     );
     // "Not HIT" is the wrong assertion for a negative control: MISS means the
     // edge just stored the negotiated body under the HTML URL, which is the

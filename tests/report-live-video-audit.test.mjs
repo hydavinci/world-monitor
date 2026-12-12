@@ -791,13 +791,16 @@ describe('live video source audit workflow', () => {
     assert.equal(reportStep['continue-on-error'], undefined, 'a broken report or failed canaries must turn the run red');
   });
 
-  it('exposes the proxy secret to the check step only', () => {
+  it('exposes the proxy secret only to configuration detection and the check itself', () => {
     const [job] = Object.values(workflow.jobs);
     const mentions = (value) => JSON.stringify(value ?? null).includes('LIVE_VIDEO_AUDIT_PROXY_URL');
     assert.equal(mentions(workflow.env), false, 'no workflow-level env');
     assert.equal(mentions(job.env), false, 'no job-level env');
     const holders = job.steps.filter(mentions).map((step) => step.name);
-    assert.deepEqual(holders, ['Check every live video slot']);
+    assert.deepEqual(holders, [
+      'Check whether the live-video monitor is configured',
+      'Check every live video slot',
+    ]);
   });
 
   it('uploads the JSON report whatever the run did, pinned to a commit', () => {
@@ -810,6 +813,7 @@ describe('live video source audit workflow', () => {
     assert.deepEqual(job.steps[upload].with, {
       name: 'live-video-audit-report',
       path: '${{ runner.temp }}/live-video-audit.json',
+      'if-no-files-found': 'ignore',
       'retention-days': 14,
     });
   });

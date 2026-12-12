@@ -28,17 +28,39 @@ jobs:
     # headroom, against timeout-minutes.
     timeout-minutes: 34
     steps:
+      # Secrets are not copied when the public-only repository is recreated.
+      # A missing residential proxy makes every GitHub-hosted YouTube probe a
+      # known false positive, so report the monitor as disabled rather than
+      # emitting a daily failed run with no JSON artifact.
+      - name: Check whether the live-video monitor is configured
+        id: prerequisites
+        env:
+          LIVE_VIDEO_AUDIT_PROXY_URL: ${{ secrets.LIVE_VIDEO_AUDIT_PROXY_URL }}
+        run: |
+          if [ -z "$LIVE_VIDEO_AUDIT_PROXY_URL" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::LIVE_VIDEO_AUDIT_PROXY_URL is not configured; skipping the YouTube audit on this public-only repository."
+            echo "## Live video audit skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "The required residential proxy secret is not configured." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        if: steps.prerequisites.outputs.enabled == 'true'
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: steps.prerequisites.outputs.enabled == 'true'
         with:
           node-version: '24'
           cache: npm
 
-      - run: npm ci --ignore-scripts
+      - if: steps.prerequisites.outputs.enabled == 'true'
+        run: npm ci --ignore-scripts
 
       # A stuck apt mirror has hung this install for a whole job budget before (see test.yml).
       - name: Install Chromium
+        if: steps.prerequisites.outputs.enabled == 'true'
         timeout-minutes: 8
         run: npx playwright install --with-deps chromium
 
@@ -46,22 +68,32 @@ jobs:
       # A run that writes no report still fails the job at the reporter.
       # YouTube refuses embeds from GitHub's datacenter IPs (player error 150 on every slot, run 35816900289), so
       # the YouTube browser goes through a residential proxy. Without the secret the checker stops at once with a
-      # message saying so. Only this step sees the secret; the checker never prints more than the proxy host.
+      # message saying so. Only the prerequisite check and this step see the secret; the checker never prints more than the proxy host.
       # Channel /live pages are fetched through the same proxy, to probe each channel's current live video instead
       # of its embed. Page polls and page fetches are time-capped, so a slower proxy does not stretch the phase budget.
       - name: Check every live video slot
         id: check
         timeout-minutes: 20
         continue-on-error: true
+        if: steps.prerequisites.outputs.enabled == 'true'
         env:
           LIVE_VIDEO_AUDIT_PROXY_URL: ${{ secrets.LIVE_VIDEO_AUDIT_PROXY_URL }}
         run: node --import tsx scripts/check-live-video-sources.mjs --all --report "$RUNNER_TEMP/live-video-audit.json"
+
+      - name: Verify the checker produced a report
+        if: steps.prerequisites.outputs.enabled == 'true'
+        run: |
+          if [ ! -s "$RUNNER_TEMP/live-video-audit.json" ]; then
+            echo "::error::The live-video checker exited before producing its JSON report. Check the proxy configuration and checker log."
+            exit 1
+          fi
 
       # Findings become the issue. A missing or incomplete report, or canaries that fail twice
       # (broken probing, not rot), fail this monitor visibly and leave the issue alone.
       - name: Report slots needing a replacement
         id: report
         timeout-minutes: 5
+        if: steps.prerequisites.outputs.enabled == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           LIVE_VIDEO_AUDIT_REPORT: ${{ runner.temp }}/live-video-audit.json
@@ -75,4 +107,5 @@ jobs:
         with:
           name: live-video-audit-report
           path: ${{ runner.temp }}/live-video-audit.json
+          if-no-files-found: ignore
           retention-days: 14

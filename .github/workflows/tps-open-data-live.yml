@@ -33,9 +33,9 @@ name: TPS Open Data Live Contract
 # NOT pull_request: the target is a live third-party service, so a PR run could
 # fail for reasons the PR did not cause.
 #
-# Request budget per run: MCI is 1 metadata + 1 object-ID sweep + up to 3 pages;
+# Request budget per run: MCI is 1 metadata + 1 object-ID sweep + up to 12 pages;
 # Calls is 1 package_show + 1 _id sweep + up to 12 datastore_search pages.
-# ~19 requests, twice daily — negligible against both public endpoints.
+# ~28 requests, twice daily — negligible against both public endpoints.
 
 on:
   push:

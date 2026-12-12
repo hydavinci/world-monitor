@@ -5,7 +5,7 @@
  * Do not add the ~486k MCI corpus to FAST/SLOW bootstrap, and never walk the
  * full corpus: at the 2,000-record page cap that is ~243 pages and cannot fit
  * the Canada bundle's 570s wall budget. What ships instead is this BOUNDED
- * worker — a 90-day MCI lookback capped at 3 pages, and the Calls datastore
+ * worker — a 90-day MCI lookback capped at 12 pages, and the Calls datastore
  * capped at 12. Measured live 2026-09-04: 3,195 + 5,982 records in 22.1s for
  * the pair, so the bounded form fits the bundle comfortably and both seeders
  * run there on a 6h member interval (#7036). The earlier "on-demand only"
@@ -76,7 +76,11 @@ export const TPS_MAX_STALE_MIN = 20_160; // 14d — retrospective batch, not liv
 export const TPS_MCI_MAX_CONTENT_AGE_MIN = 120 * 24 * 60;
 export const TPS_CALLS_MAX_CONTENT_AGE_MIN = 400 * 24 * 60;
 export const TPS_REQUEST_TIMEOUT_MS = 30_000;
-export const TPS_DEFAULT_MCI_MAX_PAGES = 3;
+// The official 90-day MCI window grew from 3,195 records in September 2026 to
+// 14,722 by December. Keep a hard request ceiling, but leave enough headroom
+// that normal source growth does not turn the complete-snapshot guard into a
+// permanent degraded seed.
+export const TPS_DEFAULT_MCI_MAX_PAGES = 12;
 export const TPS_DEFAULT_CALLS_MAX_PAGES = 12;
 export const TPS_DEFAULT_MCI_LOOKBACK_DAYS = 90;
 export const TPS_OGL_ATTRIBUTION = 'Contains information licensed under the Open Government Licence - Ontario.';
