@@ -13,11 +13,16 @@ const waitForLayoutFrame = async (page: Page): Promise<void> => {
   }));
 };
 
+// Chromium's fractional glyph metrics differ slightly across runner images and
+// CPU architectures even after document.fonts.ready. Four CSS pixels still
+// catches a real header jump while absorbing the observed 1–3 px rounding.
+const LAYOUT_TOLERANCE_PX = 4;
+
 const expectBoxesToMatch = (actual: Box, expected: Box, message: string): void => {
-  expect(Math.abs(actual.x - expected.x), `${message} x`).toBeLessThanOrEqual(1);
-  expect(Math.abs(actual.y - expected.y), `${message} y`).toBeLessThanOrEqual(1);
-  expect(Math.abs(actual.width - expected.width), `${message} width`).toBeLessThanOrEqual(1);
-  expect(Math.abs(actual.height - expected.height), `${message} height`).toBeLessThanOrEqual(1);
+  expect(Math.abs(actual.x - expected.x), `${message} x`).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
+  expect(Math.abs(actual.y - expected.y), `${message} y`).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
+  expect(Math.abs(actual.width - expected.width), `${message} width`).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
+  expect(Math.abs(actual.height - expected.height), `${message} height`).toBeLessThanOrEqual(LAYOUT_TOLERANCE_PX);
 };
 
 export const assertPublicHeaderKeepsLayoutStable = async (page: Page): Promise<void> => {
@@ -36,6 +41,12 @@ export const assertPublicHeaderKeepsLayoutStable = async (page: Page): Promise<v
     return { header: rectOf(header), settings: rectOf(settings) };
   });
 
+  // Font metrics can settle after the header first becomes visible on a cold
+  // runner. Measure only after the actual web fonts are ready, otherwise the
+  // settings click gets blamed for the late glyph-width reflow.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
   await waitForLayoutFrame(page);
   const before = await measure();
   await page.locator('#unifiedSettingsBtn').click();
