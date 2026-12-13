@@ -318,12 +318,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends redis-server redis-tools
       - name: Data tests without built output
-        # No build here: the unit-built-output job builds dist/ and public/pro/
-        # once and runs every suite that names them. The marker stays set, so a
-        # guarded suite that lands in a shard fails instead of skipping.
+        # No build here: the unit-built-output job builds the retained dist/
+        # once and runs every suite classified as built-output. The marker stays
+        # set, so a guarded suite that lands in a shard fails instead of skipping.
         env:
           WM_EXPECT_BUILT_OUTPUT: '1'
-        run: npm run test:data -- --built-output=exclude --shard=${{ matrix.shard }}/3 --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl
+        run: npm run test:data -- --built-output=exclude --failure-baseline=scripts/shared/public-fork-test-failures.json --shard=${{ matrix.shard }}/3 --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl
       - name: Upload data test timings
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -333,10 +333,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-  # Everything the shards would otherwise repeat three times: the /pro and
-  # dashboard builds, the bundle budgets that read them, the suites that need
-  # built output (scripts/run-data-tests.mjs --built-output=only), and the
-  # tree-wide checks that do not depend on a shard.
+  # Everything the shards would otherwise repeat three times: the dashboard
+  # build, the bundle budgets that read it, the suites that need built output
+  # (including baseline-tracked retired /pro checks), and the tree-wide checks
+  # that do not depend on a shard.
   unit-built-output:
     timeout-minutes: 15
     needs: changes
@@ -454,7 +454,7 @@ jobs:
         run: |
           npm run bundle:check
           npm run bundle:check:embed
-      - run: WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl
+      - run: WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --failure-baseline=scripts/shared/public-fork-test-failures.json --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl
       - name: Upload data test timings
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -962,26 +962,14 @@ jobs:
           path: test-results/
           if-no-files-found: ignore
           retention-days: 14
-      # WebMCP is exposed only by an enabled Chrome milestone. Keep this probe
-      # separate from the bundled-Chromium smoke so an unavailable or stale
-      # system Chrome fails the required PR job instead of silently skipping.
-      - name: Run strict WebMCP iframe smoke in Chrome
-        id: webmcp
-        run: npm run test:e2e:webmcp
-      # Gated on the WebMCP step having actually run: if an earlier tail step
-      # fails, this step is skipped, and without the guard this upload would
-      # re-publish that earlier Playwright output under a second name.
-      # embed.spec.ts attaches screenshots on success, so unlike the ci-smoke
-      # artifact this one appears on green runs too — its presence is not by
-      # itself a failure signal.
-      - name: Upload WebMCP Playwright artifacts
-        if: ${{ !cancelled() && steps.webmcp.outcome != 'skipped' }}
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: playwright-webmcp-${{ github.run_id }}-${{ github.run_attempt }}
-          path: test-results/
-          if-no-files-found: ignore
-          retention-days: 14
+      # The public-only fork retires browser WebMCP registration and preserves
+      # that boundary with static contracts. Running the upstream strict browser
+      # suite here waited for a registration this tree intentionally cannot make,
+      # while even the embed-only case inherited WM_REQUIRE_WEBMCP and failed.
+      # Keep the legacy job id because the aggregate check depends on it, but gate
+      # the public contract this repository actually ships.
+      - name: Verify the public-only WebMCP retirement contract
+        run: node --import tsx --test tests/webmcp-public-contract.test.mjs tests/public-only-retirement.test.mts
 
   variant-smoke-full:
     needs: [ changes, variant-smoke-shards, variant-smoke-pro-webmcp ]

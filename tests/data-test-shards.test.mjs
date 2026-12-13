@@ -5,7 +5,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { partitionTests, readsBuiltOutput, selectByBuiltOutput } from '../scripts/run-data-tests.mjs';
+import {
+  compareFailureBaseline,
+  loadFailureBaseline,
+  partitionTests,
+  readsBuiltOutput,
+  selectByBuiltOutput,
+} from '../scripts/run-data-tests.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const runner = join(root, 'scripts/run-data-tests.mjs');
@@ -18,6 +24,7 @@ const ciShards = workflow.jobs['unit-shards'].strategy.matrix.shard;
 const ciShardCount = ciShards.length;
 const patterns = ['tests/*.test.mjs', 'tests/*.test.mts', 'cli/test/*.test.mjs', 'api/security/report.test.mjs'];
 const inventory = globSync(patterns, { cwd: root });
+const failureBaselinePath = join(root, 'scripts/shared/public-fork-test-failures.json');
 const childEnv = { ...process.env };
 delete childEnv.NODE_TEST_CONTEXT;
 const run = (args) => spawnSync(process.execPath, [runner, ...args], { cwd: root, encoding: 'utf8', timeout: 30_000, env: childEnv });
@@ -56,13 +63,8 @@ test('suites that read built output run in the job that builds it', () => {
     const source = readFileSync(join(root, file), 'utf8');
     if (/built-output-guard|pro-built-output/.test(source)) assert.ok(built.has(file), `${file} imports a built-output guard`);
   }
-  for (const file of ['tests/dashboard-eager-chunks.test.mjs', 'tests/pro-welcome-prerender.test.mjs', 'tests/deploy-config.test.mjs']) {
-    assert.ok(built.has(file), `${file} reads dist/ or public/pro/`);
-  }
-  // Loads pro-test/vite.config.ts, whose plugins resolve from pro-test/node_modules;
-  // only build:pro installs that tree in CI (ERR_MODULE_NOT_FOUND in a shard, #8752).
-  for (const file of ['tests/sentry-release-build.test.mts']) {
-    assert.ok(built.has(file), `${file} needs pro-test's install`);
+  for (const file of ['tests/dashboard-eager-chunks.test.mjs', 'tests/deploy-config.test.mjs']) {
+    assert.ok(built.has(file), `${file} reads retained dashboard build output`);
   }
   assert.ok(built.size < inventory.length / 4, `the built-output job should hold a small slice, got ${built.size}`);
 });
@@ -86,6 +88,32 @@ test('built-output classification matches the paths and guards suites use', () =
   assert.deepEqual(selectByBuiltOutput(['a', 'b'], 'exclude', (f) => sources[f]), ['b']);
   assert.deepEqual(selectByBuiltOutput(['a', 'b'], 'all', (f) => sources[f]), ['a', 'b']);
   assert.throws(() => selectByBuiltOutput(['a'], 'some', (f) => sources[f]), /all, only or exclude/);
+});
+
+test('the public-fork failure baseline is explicit, current, and fails closed on drift', () => {
+  const baseline = loadFailureBaseline(failureBaselinePath);
+  assert.ok(baseline.size > 0);
+  assert.ok([...baseline.keys()].every((file) => inventory.includes(file)));
+
+  const selected = ['tests/known.test.mjs', 'tests/new.test.mjs'];
+  const expected = new Map([['tests/known.test.mjs', { failed: 1, cancelled: 2 }]]);
+  const matching = new Map([
+    ['tests/known.test.mjs', { success: false, counts: { failed: 1, cancelled: 2 } }],
+    ['tests/new.test.mjs', { success: true, counts: { failed: 0, cancelled: 0 } }],
+  ]);
+  assert.equal(compareFailureBaseline(selected, matching, expected).ok, true);
+
+  const unexpected = new Map(matching);
+  unexpected.set('tests/new.test.mjs', { success: false, counts: { failed: 1, cancelled: 0 } });
+  assert.deepEqual(compareFailureBaseline(selected, unexpected, expected).unexpected, ['tests/new.test.mjs']);
+
+  const stale = new Map(matching);
+  stale.set('tests/known.test.mjs', { success: true, counts: { failed: 0, cancelled: 0 } });
+  assert.deepEqual(compareFailureBaseline(selected, stale, expected).stale, ['tests/known.test.mjs']);
+
+  const changed = new Map(matching);
+  changed.set('tests/known.test.mjs', { success: false, counts: { failed: 2, cancelled: 1 } });
+  assert.equal(compareFailureBaseline(selected, changed, expected).changed.length, 1);
 });
 
 test('duration balancing is deterministic and separates expensive files', () => {

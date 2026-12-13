@@ -107,8 +107,8 @@ describe('convex entry-point hygiene', () => {
   // both assertions pass over an empty list and prove nothing.
   it('recognises the real backend modules', () => {
     const entryPoints = convexEntryPoints();
-    assert.ok(entryPoints.length > 20, `expected the convex module fleet, found ${entryPoints.length}`);
-    for (const expected of ['apiKeys.ts', join('companyMonitoring', 'accounts.ts'), 'crons.ts']) {
+    assert.equal(entryPoints.length, 4, `expected the public-only Convex module fleet, found ${entryPoints.length}`);
+    for (const expected of ['contactMessages.ts', 'http.ts', join('lib', 'emailDomain.ts'), join('lib', 'emailShape.ts')]) {
       assert.ok(entryPoints.includes(expected), `${expected} must be recognised as a pushed module`);
     }
   });

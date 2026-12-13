@@ -116,7 +116,7 @@ describe('built-output guard contract', () => {
       '        run: |',
       '          npm run bundle:check',
       '          npm run bundle:check:embed',
-      '      - run: WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl',
+      '      - run: WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --failure-baseline=scripts/shared/public-fork-test-failures.json --concurrency=4 --timings=${{ runner.temp }}/data-test-timings.jsonl',
     ].join('\n');
 
     assert.ok(

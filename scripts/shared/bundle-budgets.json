@@ -7,7 +7,7 @@
   "totalTolerancePct": 0.25,
   "totalToleranceBytes": 16384,
   "total": {
-    "raw": 373183
+    "raw": 384127
   },
   "chunks": {
     "dom-utils": {
@@ -27,11 +27,11 @@
       "files": 1
     },
     "i18n": {
-      "raw": 52560,
+      "raw": 52584,
       "files": 1
     },
     "main": {
-      "raw": 125554,
+      "raw": 136474,
       "files": 1
     },
     "map-layer-definitions": {

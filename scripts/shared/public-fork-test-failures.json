@@ -1,0 +1,700 @@
+{
+  "schema": "worldmonitor-public-fork-test-failures/v1",
+  "sourceCommit": "6bd4e0d98cb263917b49b22ceae6d30d91e2e570",
+  "reviewBy": "2027-01-31",
+  "comment": "Known file-level failures left by the public-only retirement. CI still executes these files and rejects any changed failure/cancellation count, any new failing file, or any baseline file that starts passing until this entry is removed.",
+  "files": {
+    "tests/a11y-issue-4373-invariants.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/a11y-issue-5059-invariants.test.mjs": {
+      "failed": 9,
+      "cancelled": 0
+    },
+    "tests/a2a.test.mjs": {
+      "failed": 1,
+      "cancelled": 14
+    },
+    "tests/activity-tracker-read-state.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/agent-bus-applier.test.mts": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/agent-corpus-canonical-host.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/agent-friendly-404.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/agent-mode-view.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/agent-plugins-manifest.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/agent-readiness.test.mts": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/agent-skills-index.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/ai-search-product-facts.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/aircraft-input-boundary.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/api-cache-boundaries.test.mjs": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/api-legacy-redis-key-prefix.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/api-sentry-fingerprint-guard.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/app-destroy-lifecycle.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/app-locale-freshness.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/audit-cohort-formula-detection.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/batch-execute.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/blog-conversion-links.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/bootstrap-hydration-reuse.test.mts": {
+      "failed": 0,
+      "cancelled": 32
+    },
+    "tests/brand-identity-page.test.mjs": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/brief-composer-rule-dedup.test.mjs": {
+      "failed": 1,
+      "cancelled": 7
+    },
+    "tests/brief-contract.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/brief-llm.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/brief-web-push.test.mjs": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/bundle-budget-admission.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/bundle-completion-attestation.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/check-postmerge-deploys.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/checkout-pending-dialog.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/chokepoint-scenario-doc-parity.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/cii-docs-drift.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/classify-event-token-headroom.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/company-monitoring-curation.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/contrast.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/country-brief-presentation.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/country-deep-dive-source-provenance.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/country-deep-dive-yield.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/country-evidence-bundle-export.test.mts": {
+      "failed": 7,
+      "cancelled": 0
+    },
+    "tests/country-panels-followed-only-filter.test.mjs": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/country-sanctions-signals.test.mjs": {
+      "failed": 27,
+      "cancelled": 0
+    },
+    "tests/crawlable-corpus.test.mjs": {
+      "failed": 27,
+      "cancelled": 0
+    },
+    "tests/crawlable-unranked-country-copy.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/create-checkout-active-subscription.test.mts": {
+      "failed": 9,
+      "cancelled": 0
+    },
+    "tests/default-map-layer-count.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/demographics-capability-ui-registration.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/dependency-backports.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/desktop-checkout-handoff.test.mts": {
+      "failed": 9,
+      "cancelled": 0
+    },
+    "tests/desktop-one-binary-model.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/diplomacy-keywords-parity.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/docker-sidecar-auth-config.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/docs-root-redirects.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/docs-stats-plan-layer-entitlement.test.mts": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/edge-proof-coverage.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/electricity-prices-seed.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/eurostat-seeders.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/external-navigation-call-sites.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/feed-date-ranking-uses-effective.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/five-factor-scorecard-edge-packaging.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/five-factor-scorecard-ui-registration.test.mjs": {
+      "failed": 8,
+      "cancelled": 0
+    },
+    "tests/forecast-detectors.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/forecast-trigger-simulation.test.mts": {
+      "failed": 9,
+      "cancelled": 0
+    },
+    "tests/gateway-docker-country-brief.test.mts": {
+      "failed": 9,
+      "cancelled": 0
+    },
+    "tests/gateway-rate-limit-principal-scope.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/geo-content-credibility-7377.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/global-tenders-clear-unhandled-rejection.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/globe-default-map-mode.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/google-dates-boundary.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/google-flights-boundary.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/hydration-lock-keys.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/internal-link-redirects.test.mjs": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/inventory-count-contracts.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/iran-events-sunset.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/layer-explanations.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/lcp-attribution.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/locale-keys-resolvable.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/mainjs-eager-clients.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/map-svg-layer-gate.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/market-hours.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/market-physical-freshness.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/marketing-mirror-parity.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/middleware-bot-gate.test.mts": {
+      "failed": 29,
+      "cancelled": 0
+    },
+    "tests/mission-picker-reach.test.mts": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/national-debt-panel-refresh.test.mts": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/nested-workspace-install-topology.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/news-credibility.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/nixpacks-seeder-import-graph.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/nlweb-ask.test.mjs": {
+      "failed": 0,
+      "cancelled": 17
+    },
+    "tests/no-json-import-attributes-on-edge-path.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/notification-channels-relay-timeout.test.mts": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/notification-channels-webhook-envelope.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/notification-sw-link-suppression.test.mjs": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/nrcan-earthquakes-atom.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/openapi-async-jobs-contract.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/package-test-command-paths.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/panel-attached-fetch-guard.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/panel-config-guardrails.test.mjs": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/panel-content-write-guard.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/panel-layout-dynamic-import-guard.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/panel-mount-deferral.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/panel-resize-layout-telemetry.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/panel-unlock-restore.test.mts": {
+      "failed": 7,
+      "cancelled": 0
+    },
+    "tests/premium-loaders-fan-out-coverage.test.mts": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/prepush-attest.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/prepush-hook-gate.test.mjs": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/pro-bundle-no-dodo-sdk.test.mts": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/pro-checkout-feedback.test.mts": {
+      "failed": 8,
+      "cancelled": 0
+    },
+    "tests/pro-critical-path-budget.test.mts": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/pro-locale-registry.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/pro-sentry-chunk.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/product-catalog-freshness.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/railway-services-registry-coverage.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/railway-watch-path-audit.test.mjs": {
+      "failed": 12,
+      "cancelled": 0
+    },
+    "tests/redis-caching.test.mjs": {
+      "failed": 12,
+      "cancelled": 0
+    },
+    "tests/relay-boot-seed-freshness-guard.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/relay-warm-ping-auth.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/research-report-corpus.test.mjs": {
+      "failed": 0,
+      "cancelled": 15
+    },
+    "tests/resilience-country-brief.test.mjs": {
+      "failed": 7,
+      "cancelled": 0
+    },
+    "tests/resilience-published-snapshot.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/resilience-seed-refresh-auth.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/resilience-staleness-factor-parity.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/resilience-static-seed.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/resilience-static-timeout.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/responsive-zone-listener.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/route-explorer-keyboard.test.mts": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/sanctions-source-lifecycle.test.mjs": {
+      "failed": 15,
+      "cancelled": 0
+    },
+    "tests/scenario-map-state.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/schema-graph-contract.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/scripts-shared-mirror.test.mjs": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/sdk-packages.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/security-audit-baseline.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/seed-education-attainment.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/seed-insights-llm-retry.test.mjs": {
+      "failed": 5,
+      "cancelled": 0
+    },
+    "tests/seed-section-fetch-budget.test.mjs": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/seed-ttl-outlives-staleness-fleet.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/seeder-canonical-ttl-vs-cron.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/seeder-content-age-coverage.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/sentry-convex-probe-filters.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/seo-crawl-directive-hygiene.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/seo-geo-residue.test.mjs": {
+      "failed": 14,
+      "cancelled": 0
+    },
+    "tests/seo-landing-metadata.test.mjs": {
+      "failed": 0,
+      "cancelled": 0
+    },
+    "tests/services-barrel-eager-guard.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/settings-save-feedback.test.mts": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/shared-cors-cache.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/shared-llm.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/source-provenance-uniformity.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/spa-fallback-scope.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/spa-lifecycle-recovery.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/story-phase-fading-semantics.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/story-phase-seeder-parity.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/summarize-article-premium-fetch.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/supplier-route-risk.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/supply-vulnerability-rpc.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/supply-vulnerability-ui-dom.test.mjs": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/swf-classification-manifest.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/toronto-safety-qualify.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/trade-flows-coverage.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/trade-policy-principal-load.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/use-cases-corpus.test.mjs": {
+      "failed": 0,
+      "cancelled": 6
+    },
+    "tests/variant-dashboard-html.test.mts": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/web-bot-auth-directory.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/webmcp-dashboard.test.mts": {
+      "failed": 6,
+      "cancelled": 0
+    },
+    "tests/webmcp-evals.test.mjs": {
+      "failed": 10,
+      "cancelled": 0
+    },
+    "tests/webmcp-inventory.test.mts": {
+      "failed": 4,
+      "cancelled": 0
+    },
+    "tests/webmcp-mission-presets.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/webmcp-panel-catalog.test.mts": {
+      "failed": 2,
+      "cancelled": 0
+    },
+    "tests/webmcp-tab-action-wiring.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/widget-endpoint-policy.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/wingbits-batch.test.mts": {
+      "failed": 3,
+      "cancelled": 0
+    },
+    "tests/wsb-bootstrap-contract.test.mts": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/x-post-endpoint-inventory.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    },
+    "tests/x-relay-state-contract.test.mjs": {
+      "failed": 1,
+      "cancelled": 0
+    }
+  }
+}

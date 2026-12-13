@@ -18,9 +18,10 @@ export const DEFERRED_GENERATED_SERVICES = new Map([
     {
       removalIssue: '#6003',
       owner: '@koala73',
-      // Re-affirm or remove by this date. Chosen as ~3 months from the contract landing
-      // (2026-08-05); shorten it if #6003 is scheduled sooner.
-      reviewBy: '2026-11-05',
+      // The public-only fork retains the generated contract for client compatibility,
+      // but does not own the retired company-monitoring runtime or HTTP gateway. Recheck
+      // after the next public API review rather than restoring the private route here.
+      reviewBy: '2027-03-13',
     },
   ],
 ]);

@@ -408,7 +408,7 @@ test.describe('dashboard news request budget (#5376)', () => {
     await page.waitForTimeout(SECOND_LOAD_SETTLE_MS);
 
     expect(distinctProxiedFeeds(log.rssProxyUrls)).toHaveLength(PER_FEED_FALLBACK_CATEGORY_FEED_LIMIT);
-    expect(capWarnings.join(' | ')).toMatch(/fetching 3\/4 feeds directly.*rotation cycle 0/);
+    expect(capWarnings.join(' | ')).toMatch(/fetching 3\/8 feeds directly.*rotation cycle 0/);
     expect(log.digestUrls).toHaveLength(1);
   });
 

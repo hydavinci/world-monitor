@@ -149,14 +149,14 @@ test('required unit aggregate rejects failed, cancelled and unexpected skips', (
   const shardTests = shards.steps.find((step) => step.run?.includes('npm run test:data'));
   assert.match(
     shardTests.run,
-    new RegExp(`--built-output=exclude --shard=\\$\\{\\{ matrix.shard \\}\\}/${shardCount} --concurrency=4`),
+    new RegExp(`--built-output=exclude --failure-baseline=scripts/shared/public-fork-test-failures\\.json --shard=\\$\\{\\{ matrix.shard \\}\\}/${shardCount} --concurrency=4`),
   );
   // Shards have no build, so the marker is what turns a misplaced guarded
   // suite into a failure rather than a skip.
   assert.equal(shardTests.env?.WM_EXPECT_BUILT_OUTPUT, '1');
   assert.equal(shards.steps.some((step) => /build:pro|vite build/.test(step.run ?? '')), false);
   const builtTests = workflow.jobs['unit-built-output'].steps.find((step) => step.run?.includes('npm run test:data'));
-  assert.match(builtTests.run, /^WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --concurrency=4 /);
+  assert.match(builtTests.run, /^WM_EXPECT_BUILT_OUTPUT=1 npm run test:data -- --built-output=only --failure-baseline=scripts\/shared\/public-fork-test-failures\.json --concurrency=4 /);
   for (const changes of ['success', 'failure', 'cancelled', 'skipped']) {
     for (const code of ['true', 'false', '']) {
       for (const result of ['success', 'failure', 'cancelled', 'skipped']) {

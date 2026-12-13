@@ -51,6 +51,7 @@ before(async () => {
           '@/config/map-layer-definitions': `
             export const isLayerToggleAllowed = () => true;
             export const isLayerEntitled = () => true;
+            export const isPublicLayer = () => true;
             export const sanitizeLockedLayers = (layers) => layers;
             export const shouldSanitizeLockedLayers = () => false;
             export const getLayersForVariant = () => [];
@@ -387,7 +388,7 @@ describe('map viewport runtime lifecycle', () => {
     );
   });
 
-  it('disables the Deck-only resilience layer when switching to the globe renderer', async () => {
+  it('drops the retired resilience layer when switching to the globe renderer', async () => {
     const { map, internals } = harness.createMapContainerHarness();
     const snapshot = {
       view: 'global',
@@ -414,7 +415,7 @@ describe('map viewport runtime lifecycle', () => {
 
     assert.equal(
       (internals.initialState as { layers: MapLayers }).layers.resilienceScore,
-      false,
+      undefined,
     );
   });
 

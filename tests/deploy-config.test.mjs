@@ -79,24 +79,6 @@ const SPA_HTML_CACHE_SOURCE = '/((?!api|mcp|a2a|ask|oauth|assets|blog|docs|count
 const GLOBAL_SECURITY_HEADER_SOURCE = '/((?!docs|embed|embed\\.html|wm-widget-sandbox\\.html).*)';
 const APP_ROOT_HOST_PATTERN = '^(?:(?:www|tech|finance|commodity|happy|energy)\\.)?worldmonitor\\.app$';
 const WEBMCP_PRODUCTION_HOST_PATTERN = '^(?:www|tech|finance|commodity|happy|energy)\\.worldmonitor\\.app$';
-const WEBMCP_PRODUCTION_HOSTS = [
-  'www.worldmonitor.app',
-  'tech.worldmonitor.app',
-  'finance.worldmonitor.app',
-  'commodity.worldmonitor.app',
-  'happy.worldmonitor.app',
-  'energy.worldmonitor.app',
-];
-const WEBMCP_TRIAL_EXPIRY = 1_794_873_600;
-const WEBMCP_TOKEN_RENEWAL_BUFFER_SECONDS = 14 * 24 * 60 * 60;
-const WEBMCP_TOKEN_SHA256_BY_HOST = {
-  'www.worldmonitor.app': '97b1029dd642731a33c2c6696f21358afe3f1e3bebf87079be26ba5891d950ce',
-  'tech.worldmonitor.app': 'd230e2454012d19baebd987709beeefbd985b0e0f62aa080b220da80a6e6b31d',
-  'finance.worldmonitor.app': 'e1f3483bd6cfae1ace66dc041c9f8584233c45e9e0c335394f6cf9bdfe9af489',
-  'commodity.worldmonitor.app': '0e0bde1d1b87976889126b2f3ddcfd06df78cc3c13598e80e0a3a45701d2c0b6',
-  'happy.worldmonitor.app': '72c2026ac2266553d9007ef0615ab46c0ca080002b86b11fc1e71cadb37f23f8',
-  'energy.worldmonitor.app': '0f2fec8b51e7f29db5f12bcaaeb859d1f1d1c71156648d57d28e1bc86954d0d4',
-};
 const GLOBAL_CSP_INLINE_SCRIPT_HTML_FILES = [
   'index.html',
   'settings.html',
@@ -271,20 +253,6 @@ const firstRewriteFor = ({ host, path, query = {} }) => {
   return null;
 };
 
-const headerRuleMatchesRequest = (rule, { path, host, query = {} }) => {
-  if (!sourceToRegExp(rule.source).test(path)) return false;
-  const conditionMatches = (condition) => {
-    if (condition.type === 'host') return new RegExp(condition.value).test(host);
-    if (condition.type === 'query') {
-      const actual = query[condition.key];
-      if (actual === undefined) return false;
-      return condition.value === undefined || new RegExp(`^(?:${condition.value})$`).test(actual);
-    }
-    return false;
-  };
-  return (rule.has ?? []).every(conditionMatches) && !(rule.missing ?? []).some(conditionMatches);
-};
-
 // Vercel applies every matching `headers` entry in file order; when several
 // set the same header key, the LAST matching rule wins.
 const effectiveCacheControl = (path) => {
@@ -338,22 +306,6 @@ const getHeaderValueForSource = (sourcePath, key) => {
   const headers = getHeadersForSource(sourcePath);
   const header = headers.find((h) => h.key.toLowerCase() === key.toLowerCase());
   return header?.value ?? null;
-};
-
-const decodeOriginTrialTokenPayload = (token) => {
-  assert.match(token, /^[A-Za-z0-9+/]+={0,2}$/, 'Origin-trial token must be canonical base64');
-  assert.equal(token.length % 4, 0, 'Origin-trial token base64 must have complete quanta');
-  const bytes = Buffer.from(token, 'base64');
-  assert.equal(bytes.toString('base64'), token, 'Origin-trial token must round-trip without ignored bytes');
-  assert.equal(bytes[0], 2, 'WebMCP origin-trial tokens must use the expected token version');
-  assert.ok(bytes.length >= 69, 'Origin-trial token must contain its signature and payload length');
-  const payloadLength = bytes.readUInt32BE(65);
-  assert.equal(
-    bytes.length,
-    69 + payloadLength,
-    'Origin-trial token payload length must cover the complete token without trailing bytes',
-  );
-  return JSON.parse(bytes.subarray(69).toString('utf8'));
 };
 
 const getCspDirectiveTokens = (csp, directive) => {
@@ -1842,7 +1794,7 @@ describe('security header guardrails', () => {
     }
   });
 
-  it('runs strict WebMCP invocation and iframe probes in an enabled Chrome milestone', () => {
+  it('keeps strict WebMCP probes available manually but gates the public-only browser contract in CI', () => {
     const script = packageJson.scripts?.['test:e2e:webmcp'] ?? '';
     const productionScript = packageJson.scripts?.['test:e2e:webmcp:production'] ?? '';
     const variantSmokeJob = testWorkflowSource.match(
@@ -1857,10 +1809,11 @@ describe('security header guardrails', () => {
     assert.match(productionScript, /e2e\/webmcp\.spec\.ts/);
     assert.match(productionScript, /--headed/);
     assert.ok(variantSmokeJob, 'Test workflow must define the full-variant smoke job');
+    assert.doesNotMatch(variantSmokeJob, /run: npm run test:e2e:webmcp/);
     assert.match(
       variantSmokeJob,
-      /run: npm run test:e2e:webmcp/,
-      'PR CI must fail when the strict WebMCP iframe probe fails or is unavailable',
+      /tests\/webmcp-public-contract\.test\.mjs tests\/public-only-retirement\.test\.mts/,
+      'PR CI must enforce the WebMCP boundary the public-only fork actually ships',
     );
     assert.match(playwrightConfigSource, /process\.env\.WM_REQUIRE_WEBMCP === '1'/);
     assert.match(playwrightConfigSource, /process\.env\.WM_WEBMCP_CHROME_EXECUTABLE_PATH/);
@@ -1935,104 +1888,11 @@ describe('security header guardrails', () => {
     }
   });
 
-  it('enrolls only eligible production documents with exact-origin WebMCP trial tokens', () => {
+  it('does not ship expired WebMCP origin-trial enrollment in the public-only fork', () => {
     const rules = vercelConfig.headers.filter((entry) =>
       entry.headers?.some((header) => header.key.toLowerCase() === 'origin-trial')
     );
-    assert.equal(rules.length, 3 + (WEBMCP_PRODUCTION_HOSTS.length - 1) * 2);
-
-    for (const host of WEBMCP_PRODUCTION_HOSTS) {
-      const hostPattern = '^' + host.replaceAll('.', '\\.') + '$';
-      const hostRules = rules.filter((rule) =>
-        rule.has?.some((condition) => condition.type === 'host' && condition.value === hostPattern)
-      );
-      const expectedSources = host === 'www.worldmonitor.app'
-        ? ['/', '/dashboard', '/dashboard.html']
-        : ['/dashboard', '/dashboard.html'];
-      assert.deepEqual(
-        hostRules.map((rule) => rule.source).sort(),
-        expectedSources,
-        host + ' must enroll only documents that directly return WebMCP HTML',
-      );
-      if (host === 'www.worldmonitor.app') {
-        const rootRule = hostRules.find((rule) => rule.source === '/');
-        assert.ok(rootRule, host + ' must define a homepage origin-trial rule');
-        assert.deepEqual(
-          rootRule.missing,
-          [{ type: 'query', key: 'mode', value: 'agent' }],
-          host + ' must exclude the /?mode=agent JSON representation from enrollment',
-        );
-        assert.equal(headerRuleMatchesRequest(rootRule, { path: '/', host }), true);
-        assert.equal(headerRuleMatchesRequest(rootRule, { path: '/', host, query: { mode: 'reader' } }), true);
-        assert.equal(
-          headerRuleMatchesRequest(rootRule, { path: '/', host, query: { mode: 'agent' } }),
-          false,
-          host + ' must not attach an Origin-Trial token to /?mode=agent',
-        );
-      }
-      assert.equal(
-        hostRules.some((rule) => headerRuleMatchesRequest(rule, { path: '/dashboard', host })),
-        true,
-        host + ' must enroll the canonical dashboard route',
-      );
-      assert.equal(
-        hostRules.some((rule) => headerRuleMatchesRequest(rule, { path: '/dashboard.html', host })),
-        true,
-        host + ' must enroll the directly navigable dashboard document',
-      );
-      const tokens = new Set(hostRules.map((rule) =>
-        rule.headers.find((header) => header.key.toLowerCase() === 'origin-trial')?.value
-      ));
-      assert.equal(tokens.size, 1, host + ' must use one token consistently across eligible routes');
-      const [token] = tokens;
-      assert.ok(token && !token.includes('REPLACE_WITH'), host + ' must not ship a placeholder token');
-
-      const payload = decodeOriginTrialTokenPayload(token);
-      assert.deepEqual(
-        Object.keys(payload).sort(),
-        ['expiry', 'feature', 'origin'],
-        host + ' token must not carry subdomain, third-party, or usage-restriction scope',
-      );
-      assert.equal(payload.origin, 'https://' + host + ':443');
-      assert.equal(payload.feature, 'WebMCP');
-      assert.equal(payload.expiry, WEBMCP_TRIAL_EXPIRY);
-      assert.ok(
-        payload.expiry > Math.floor(Date.now() / 1000) + WEBMCP_TOKEN_RENEWAL_BUFFER_SECONDS,
-        host + ' WebMCP token expires within 14 days; renew it or remove the completed trial enrollment',
-      );
-      assert.equal(
-        createHash('sha256').update(token).digest('hex'),
-        WEBMCP_TOKEN_SHA256_BY_HOST[host],
-        host + ' complete signed token must match its independently pinned digest',
-      );
-    }
-
-    assert.equal(
-      new Set(rules.map((rule) =>
-        rule.headers.find((header) => header.key.toLowerCase() === 'origin-trial')?.value
-      )).size,
-      WEBMCP_PRODUCTION_HOSTS.length,
-      'Each production origin must have its own exact-origin token',
-    );
-    assert.ok(
-      rules.every((rule) => !rule.has?.some((condition) => condition.value.includes('vercel'))),
-      'Preview deployments must not receive WebMCP trial tokens',
-    );
-    for (const request of [
-      { path: '/embed', host: 'www.worldmonitor.app' },
-      { path: '/embed.html', host: 'www.worldmonitor.app' },
-      { path: '/docs/documentation', host: 'www.worldmonitor.app' },
-      { path: '/api/health', host: 'www.worldmonitor.app' },
-      { path: '/oauth/authorize', host: 'www.worldmonitor.app' },
-      { path: '/dashboard', host: 'worldmonitor.app' },
-      { path: '/dashboard', host: 'worldmonitor-git-main-example.vercel.app' },
-    ]) {
-      assert.equal(
-        rules.some((rule) => headerRuleMatchesRequest(rule, request)),
-        false,
-        request.host + request.path + ' must remain outside the WebMCP origin trial',
-      );
-    }
+    assert.deepEqual(rules, []);
   });
 
   it('Permissions-Policy is in sync between vercel.json header and docker/nginx-security-headers.conf', () => {
