@@ -1019,6 +1019,26 @@ describe('CI workflow coverage', () => {
       [...REQUIRED_CI_SMOKE_SPECS].sort(),
       'the ci-smoke shard union must equal the pinned smoke-spec inventory',
     );
+    const publicOnlyShard = packageScripts['test:e2e:ci-smoke:1'] ?? '';
+    assert.match(publicOnlyShard, /--grep-invert/);
+    for (const retiredContract of [
+      'a complete tier pair',
+      'a second fan-out',
+      'without tier hydration',
+      'a fast-tier abort',
+      'enabling a panel in Settings',
+      'US brief keeps late evidence',
+      'limited country coverage',
+      'operational worksheet',
+      'decision brief',
+      'country report export',
+      'desktop overlay keeps news-list badge colours',
+    ]) {
+      assert.ok(
+        publicOnlyShard.includes(retiredContract),
+        `public-only smoke shard must explicitly exclude retired contract: ${retiredContract}`,
+      );
+    }
   });
 
   it('keeps the main Test workflow jobs for defensibility smoke gates', () => {
